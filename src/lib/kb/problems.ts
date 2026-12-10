@@ -4,10 +4,11 @@ import { causeOf, uniqueById, type Report, type Tenant } from '#lib/kb/causes';
 
 export type Problem = 'parser' | 'hint' | 'one-day';
 
-// A one-day move is not a day/month swap, so it can't share a ticket with either swap cause.
-export function problemOf(r: Report, t: Tenant | undefined, oneDayMove: readonly string[]): Problem | null {
-  if (oneDayMove.includes(r.id)) return 'one-day';
-  return causeOf(r, t);
+// The desk counts a report under its tenant's cause (CauseTable). A one-day move is not a day/month
+// swap, so it gets its own problem too: those reports count in both rows, as the desk files them.
+export function problemsOf(r: Report, t: Tenant | undefined, oneDayMove: readonly string[]): Problem[] {
+  const cause = causeOf(r, t);
+  return [...(cause ? [cause] : []), ...(oneDayMove.includes(r.id) ? (['one-day'] as const) : [])];
 }
 
 export type ProblemGroup = {
@@ -28,8 +29,8 @@ export function groupByProblem(
   const merged = uniqueById(all).filter((r) => r.mergedInto === ticket);
   const by = new Map<ProblemGroup['problem'], Report[]>();
   for (const r of merged) {
-    const p = problemOf(r, tenantOf(r), oneDayMove) ?? 'unplaced';
-    by.set(p, [...(by.get(p) ?? []), r]);
+    const ps = problemsOf(r, tenantOf(r), oneDayMove);
+    for (const p of ps.length ? ps : (['unplaced'] as const)) by.set(p, [...(by.get(p) ?? []), r]);
   }
   const groups = [...by.entries()]
     .map(([problem, rs]) => {

@@ -30,6 +30,7 @@
   <strong>{split.merged}</strong> reports in #{ticket} ({split.rows} export rows, {split.rows - split.merged} repeated) ·
   <strong>{split.groups.length}</strong> problems
 </p>
+<p class="note">Counted as the desk counts: each report under its tenant's cause. A one-day move also counts in its own row.</p>
 
 <table>
   <thead>
@@ -53,4 +54,5 @@
 <style>
   .sum { font-size: 1.1rem; }
   .tags { color: var(--muted); font-size: 0.85em; }
+  .note { color: var(--muted); font-size: 0.85em; }
 </style>

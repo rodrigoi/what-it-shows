@@ -25,10 +25,11 @@ The parser fix closes only the first row. The form hint and the one-day move sta
 ## How each report is placed
 
 1. Count each report id once. The export pages overlap, so some rows repeat.
-2. A report the desk read as a one-day move (`desk-notes.json`) is a **one-day** report. Its day and
-   month are not swapped, so it shares no fix with the other two.
-3. Every other report goes where its tenant and channel point (`causes.ts`): through the form at a
-   booking-v3 tenant it is **hint**, otherwise **parser**.
+2. Each report goes where its tenant and channel point (`causes.ts`), as on the desk's cause table:
+   through the form at a booking-v3 tenant it is **hint**, otherwise **parser**.
+3. A report the desk read as a one-day move (`desk-notes.json`) also counts as **one-day**. Its day
+   and month are not swapped, so it needs a fix of its own. The desk files these 5 under parser by
+   tenant, so they count in both rows.
 
 Intake's tag is not used. It guesses from the reporter's browser: every `en-US` browser got
 `hint`, whatever form the tenant runs.
