@@ -1,0 +1,51 @@
+---
+layout: runbook
+title: '#4471 · three problems, not one'
+owner: support desk
+status: draft
+reviewed: 2026-12-10
+signature: v1.eyJzdWIiOiI3MDE1IiwiYXVkIjoiY2hhbGxlbmdlOndoYXQtaXQtc2hvd3MiLCJpYXQiOjE3OTY5Mzg5MzksImV4cCI6MTc5NzAyNTMzOX0.0L-XNi0P8TJTH3qvMskIeOgvUZgDdkp2D1pu-6kx4zg
+---
+
+<script>
+  import ProblemTable from '#lib/kb/ProblemTable.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+</script>
+
+[#4471](/kb/incidents/4471) says one issue with one fix queued. Read report by report, it holds
+three problems. Each now has its own ticket with its own count.
+
+<ProblemTable ticket={4471} repo="rodrigoi/what-it-shows" tickets={{ parser: 1, hint: 2, 'one-day': 3 }} />
+
+<Callout kind="warn">
+The parser fix closes only the first row. The form hint and the one-day move stay broken after it ships.
+</Callout>
+
+## How each report is placed
+
+1. Count each report id once. The export pages overlap, so some rows repeat.
+2. A report the desk read as a one-day move (`desk-notes.json`) is a **one-day** report. Its day and
+   month are not swapped, so it shares no fix with the other two.
+3. Every other report goes where its tenant and channel point (`causes.ts`): through the form at a
+   booking-v3 tenant it is **hint**, otherwise **parser**.
+
+Intake's tag is not used. It guesses from the reporter's browser: every `en-US` browser got
+`hint`, whatever form the tenant runs.
+
+## The three problems
+
+- **parser**: the shared parser reads every date month first. All our tenants write the day
+  first, so the day and the month trade places.
+- **hint**: booking-v3 prints `MM/DD/YYYY` under its date field and reads the date day first.
+  People type what the hint says. A parser fix does not touch it.
+- **one-day**: the booking keeps its month but moves a day, or shows two days in two time zones
+  (Lisbon Tuesday, Toronto Monday). This points at time zone handling, not at parsing.
+
+## Why one ticket held all three
+
+The [dedupe rule](/kb/triage/dedupe) merges on subject, and "when unsure, merge". The cause
+table on #4471 then counts a report under its tenant's cause and puts the one-day moves in a
+footnote, so the page showed one bug.
+
+<RenderStamp {signature} />
